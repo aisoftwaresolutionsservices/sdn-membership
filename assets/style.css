@@ -268,7 +268,8 @@ small.hint { display: block; margin-top: 4px; font-size: .8rem; color: var(--mut
 .ana-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
 .ana-panel { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fff; min-width: 0; }
 .ana-panel h3, #anaCard h3 { font-size: .98rem; margin: 4px 0 8px; color: var(--primary-dark); }
-#anaCard > h3 { margin-top: 20px; }
+#anaCard > h3, #pcCard > h3 { margin-top: 20px; }
+#pcCard > h3 { font-size: .98rem; margin-bottom: 8px; color: var(--primary-dark); }
 .ana-wide { grid-column: 1 / -1; }
 .bar-row { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 5px 0; font-size: .84rem; }
 .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

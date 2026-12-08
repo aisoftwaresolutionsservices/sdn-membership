@@ -105,6 +105,38 @@
         <div id="icPreview"></div>
       </div>
 
+      <!-- e-PIN CARDS: stock, print, new batch (assets/pincards.js) -->
+      <div class="card" id="pcCard">
+        <h2>e-PIN cards: print and new batch</h2>
+        <p class="hint">Card size 190 &times; 50 mm, 5 cards on each A4 sheet, with dashed cut lines. Print at 100% (actual size), then cut. Every print is recorded.</p>
+        <div class="stats" id="pcStock"></div>
+        <p class="hint" id="pcNext"></p>
+        <div id="pcDraft" class="alert error hidden">The website address on the cards is not final yet (domain not bought). Cards printed now are DRAFTS only. Do not print in bulk.</div>
+        <div id="pcAlert" class="alert hidden"></div>
+        <h3>1. Print the next cards</h3>
+        <div class="ana-filters">
+          <div><label for="pcCount">How many cards</label><input id="pcCount" type="number" min="1" max="500" value="50" inputmode="numeric"></div>
+          <div><label for="pcNote">Note (who the cards are for)</label><input id="pcNote" maxlength="60" placeholder="e.g. Nasarawa LGA" autocomplete="off"></div>
+          <div><button id="pcGo" class="btn" type="button">Make card PDF</button></div>
+        </div>
+        <div class="btn-row"><button class="btn small secondary" type="button" data-pc="5">5</button><button class="btn small secondary" type="button" data-pc="50">50</button><button class="btn small secondary" type="button" data-pc="100">100</button><button class="btn small secondary" type="button" data-pc="250">250</button><button class="btn small secondary" type="button" data-pc="500">500</button></div>
+        <h3>2. Or print a range (reprint lost sheets)</h3>
+        <div class="ana-filters">
+          <div><label for="pcFrom">First DSN</label><input id="pcFrom" maxlength="12" placeholder="SNKM000001" autocomplete="off"></div>
+          <div><label for="pcTo">Last DSN</label><input id="pcTo" maxlength="12" placeholder="SNKM000050" autocomplete="off"></div>
+          <div><button id="pcRange" class="btn secondary" type="button">Make PDF of range</button></div>
+        </div>
+        <p class="hint">Only unused cards are included. At most 500 cards in one PDF.</p>
+        <h3>3. Make a new batch of cards</h3>
+        <p class="hint">Only when the cards above run out. New cards continue after the last number, with new random PINs.</p>
+        <div class="ana-filters">
+          <div><label for="pcBatchCount">How many new cards</label><input id="pcBatchCount" type="number" min="1" max="5000" inputmode="numeric" placeholder="1000"></div>
+          <div><button id="pcBatch" class="btn secondary" type="button">Make new cards</button></div>
+        </div>
+        <h3>Print history</h3>
+        <div class="table-wrap"><table class="data" id="pcHistory"></table></div>
+      </div>
+
       <!-- ANALYSIS & REPORTS (assets/analysis.js) -->
       <div class="card" id="anaCard">
         <div class="toolbar">
@@ -221,6 +253,7 @@
   <script src="assets/vendor/qrcode.js"></script>
   <script src="assets/vendor/jspdf.umd.min.js"></script>
   <script src="assets/idcard.js"></script>
+  <script src="assets/pincards.js"></script>
   <script src="assets/pudash.js"></script>
   </body>
 </html>
