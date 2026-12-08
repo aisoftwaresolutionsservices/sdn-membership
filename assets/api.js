@@ -5,7 +5,7 @@
  * server cannot answer. The body is still JSON text.
  * ===================================================================== */
 (function () {
-  async function api(action, payload) {
+  async function api(action, payload, portal) {
     const cfg = window.APP_CONFIG;
     // DEMO MODE: the same server code runs inside the browser with sample data.
     if (cfg && cfg.DEMO_MODE && window.DemoServer) {
@@ -24,7 +24,7 @@
       res = await fetch(cfg.API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, portal: cfg.PORTAL || 'M', payload: payload || {} }),
+        body: JSON.stringify({ action: action, portal: portal || cfg.PORTAL || 'M', payload: payload || {} }),
         redirect: 'follow',
         signal: controller.signal
       });

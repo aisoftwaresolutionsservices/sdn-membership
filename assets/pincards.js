@@ -10,9 +10,12 @@
 (function () {
   const $ = function (id) { return document.getElementById(id); };
   const el = window.Portal.el;
-  const PK = (window.APP_CONFIG && window.APP_CONFIG.PORTAL) || 'M';
-  const INK = PK === 'W' ? '#9b1414' : '#0a6b34', RED = '#d62828';
-  const S = { stock: null, design: null, assets: null, busy: false };
+  // Which cards: Membership (M) or Women Empowerment (W). Both admin pages can print both.
+  let PK = (window.APP_CONFIG && window.APP_CONFIG.PORTAL) || 'M';
+  const RED = '#d62828';
+  const ink = function () { return PK === 'W' ? '#9b1414' : '#0a6b34'; };
+  const S = { stock: null, design: null, assets: {}, fonts: null, busy: false };
+  const call = function (action, payload) { return window.Portal.adminApi(action, payload, PK); };
 
   function msg(type, text) {
     const b = $('pcAlert');
@@ -23,7 +26,7 @@
   async function load() {
     if (!$('pcCard')) return;
     try {
-      const d = await window.Portal.adminApi('adminPinStock');
+      const d = await call('adminPinStock');
       render(d);
     } catch (err) { if (err.message !== 'Session expired') msg('error', err.message); }
   }
@@ -48,11 +51,13 @@
   /* ---------- assets: card picture + fonts (loaded once) ---------- */
   function toDataUrl(blob) { return new Promise(function (res, rej) { const r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   async function loadAssets() {
-    if (S.assets) return S.assets;
     const get = async function (u) { const r = await fetch(u); if (!r.ok) throw new Error('Could not load ' + u); return toDataUrl(await r.blob()); };
-    const [bg, osw, ssb] = await Promise.all([get('assets/card-bg-' + PK + '.jpg'), get('assets/fonts/Oswald-SemiBold.ttf'), get('assets/fonts/SS-Bold.ttf')]);
-    S.assets = { bg: bg, osw: osw.split(',')[1], ssb: ssb.split(',')[1] };
-    return S.assets;
+    if (!S.fonts) {
+      const [osw, ssb] = await Promise.all([get('assets/fonts/Oswald-SemiBold.ttf'), get('assets/fonts/SS-Bold.ttf')]);
+      S.fonts = { osw: osw.split(',')[1], ssb: ssb.split(',')[1] };
+    }
+    if (!S.assets[PK]) S.assets[PK] = await get('assets/card-bg-' + PK + '.jpg');
+    return { bg: S.assets[PK], osw: S.fonts.osw, ssb: S.fonts.ssb };
   }
 
   /* ---------- PDF ---------- */
@@ -93,9 +98,9 @@
       const chunk = cards.slice(p * 5, p * 5 + 5);
       chunk.forEach(function (c, i) {
         const x = PX, y = PY + i * CH;
-        doc.addImage(A.bg, 'JPEG', x, y, CW, CH, 'cardbg', 'FAST');
+        doc.addImage(A.bg, 'JPEG', x, y, CW, CH, 'cardbg' + PK, 'FAST');
         // APP/FORM number in the white tile (left)
-        doc.setFont('Oswald', 'normal'); doc.setFontSize(8.6); doc.setTextColor(INK);
+        doc.setFont('Oswald', 'normal'); doc.setFontSize(8.6); doc.setTextColor(ink());
         doc.text('APP/FORM/' + c.d, x + 22.5, y + CH - 5.4, { align: 'center' });
         // link under "1. Scan the QR or open"
         doc.setFont('SSB', 'normal'); doc.setFontSize(6.9); doc.setTextColor('#1d1d1d');
@@ -135,7 +140,7 @@
     if (S.design && S.design.draft && !(await window.Portal.confirmBox('The website address on the cards is not final yet (domain not bought). Print anyway as a DRAFT?', 'Print draft'))) return;
     if (!(await window.Portal.confirmBox(label + ' They will be marked as printed.', 'Make PDF'))) return;
     msg('ok', 'Preparing the PDF...');
-    const res = await window.Portal.adminApi('adminPinPrint', payload);
+    const res = await call('adminPinPrint', payload);
     await makePdf(res);
     msg('ok', res.cards.length + ' cards (' + res.range + ') saved as a PDF. Print on A4, then cut on the dashed lines.');
     load();
@@ -166,7 +171,7 @@
         if (!(n >= 1 && n <= 5000)) throw new Error('Type how many new cards (1 to 5,000).');
         if (!(await window.Portal.confirmBox('Make ' + n + ' NEW cards after ' + (S.stock ? S.stock.lastDsn : 'the last card') + '? This adds them to the sheet and cannot be undone.', 'Make new cards'))) return;
         msg('ok', 'Making ' + n + ' new cards...');
-        const res = await window.Portal.adminApi('adminNewBatch', { count: n });
+        const res = await call('adminNewBatch', { count: n });
         msg('ok', 'Batch ' + res.batch + ' made: ' + res.count + ' cards, ' + res.range + '. They are ready to print.');
         $('pcBatchCount').value = '';
         load();
@@ -174,7 +179,23 @@
     });
   }
 
-  if ($('pcFrom')) { const pre = PK === 'W' ? 'SNKW' : 'SNKM'; $('pcFrom').placeholder = pre + '000001'; $('pcTo').placeholder = pre + '000050'; }
+  function setKind(k) {
+    PK = k === 'W' ? 'W' : 'M';
+    const pre = PK === 'W' ? 'SNKW' : 'SNKM';
+    $('pcFrom').placeholder = pre + '000001'; $('pcTo').placeholder = pre + '000050';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (b) {
+      const on = b.getAttribute('data-pk') === PK;
+      b.classList.toggle('secondary', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    S.stock = null; msg('');
+    $('pcStock').innerHTML = ''; $('pcNext').textContent = 'Loading...'; $('pcHistory').innerHTML = '';
+  }
+  if ($('pcCard')) {
+    setKind(PK);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'), function (b) {
+      b.addEventListener('click', function () { if (S.busy || b.getAttribute('data-pk') === PK) return; setKind(b.getAttribute('data-pk')); load(); });
+    });
+  }
   wire();
   window.PinCards = { load: load, _makePdf: makePdf };
 })();

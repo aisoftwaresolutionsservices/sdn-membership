@@ -25,9 +25,9 @@
   }
 
   /** Calls an admin action; if the session expired, go back to login. */
-  async function adminApi(action, payload) {
+  async function adminApi(action, payload, portal) {
     try {
-      return await api(action, Object.assign({ token: token() }, payload || {}));
+      return await api(action, Object.assign({ token: token() }, payload || {}), portal);
     } catch (err) {
       if (err.message === 'ADMIN_SESSION_EXPIRED') {
         setToken('');
