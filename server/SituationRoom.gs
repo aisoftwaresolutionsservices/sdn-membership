@@ -16,7 +16,7 @@
  *   srAdminConfirm any admin marks "confirmed by phone"
  *   srAdminCorrect Super Admin corrects figures (reason required, logged)
  *
- * doPost hook (one line, right after "const body = JSON.parse(raw);"):
+ * doPost hook (one line, right after the line that sets P_ from body.portal):
  *   if (/^sr[A-Z]/.test(String(body.action || ''))) return srHandle_(String(body.action), body.payload || {});
  * ===================================================================== */
 
@@ -51,8 +51,8 @@ function srHandle_(action, payload) {
 }
 
 /* ---------- 2. Small helpers ---------- */
-/* ADAPTERS for the "SDN ePIN Portals API" project. Confirm the three helper names at install:
- * the sheet (Sankara Rooots), the SNK_Settings key/value reader, and the admin token check. */
+/* The "SDN ePIN Portals API" project's own helpers: ss_() opens Sankara Rooots,
+ * getSettings_() reads SNK_Settings, requireAdmin_() checks the admin login (confirmed at install). */
 function srSs_() { return ss_(); }
 function srSettings_() { return getSettings_(); }
 function srMode_(cfg) { return String(cfg.SR_ElectionMode || 'Live').trim().toLowerCase() === 'drill' ? 'Drill' : 'Live'; }
@@ -101,8 +101,7 @@ function srSession_(token) {
   return JSON.parse(s);
 }
 
-/** ADAPTER: returns the logged-in admin's email, using the portal's existing admin session check.
- *  At go-live Claude reads Admin code and puts the portal's own function name here. */
+/** The logged-in admin's email, from the portal's own admin session check. */
 function srAdminEmail_(token) {
   return String(requireAdmin_(token));   // the portal's own check: throws ADMIN_SESSION_EXPIRED
 }
